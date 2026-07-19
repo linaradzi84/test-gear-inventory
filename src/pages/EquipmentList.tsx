@@ -135,7 +135,7 @@ export default function EquipmentList() {
                     <th className="px-4 py-3">Model</th>
                     <th className="px-4 py-3">Serial</th>
                     <th className="px-4 py-3">Calibration Due</th>
-                    <th className="px-4 py-3">Assigned To</th>
+                    <th className="px-4 py-3">Equipment Owner</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Borrowed By</th>
                     <th className="px-4 py-3">Borrowed Date</th>
@@ -235,7 +235,7 @@ export default function EquipmentList() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-slate-400">Assigned To</dt>
+                      <dt className="text-xs text-slate-400">Equipment Owner</dt>
                       <dd className="text-slate-700">{item.assigned_to ?? '-'}</dd>
                     </div>
                     {openBorrow && (

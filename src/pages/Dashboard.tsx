@@ -153,7 +153,7 @@ export default function Dashboard() {
                 <div>
                   <p className="font-medium text-slate-800">{item.model ?? item.asset_tag}</p>
                   <p className="text-xs text-slate-400">{item.asset_tag}</p>
-                  {item.assigned_to && <p className="text-xs text-slate-400">Assigned to: {item.assigned_to}</p>}
+                  {item.assigned_to && <p className="text-xs text-slate-400">Equipment Owner: {item.assigned_to}</p>}
                 </div>
                 <CalibrationBadge date={item.calibration_due} />
               </Link>
@@ -180,7 +180,7 @@ export default function Dashboard() {
                     {record.equipment?.asset_tag} &middot; {record.borrower_name}
                   </p>
                   {record.equipment?.assigned_to && (
-                    <p className="text-xs text-slate-400">Assigned to: {record.equipment.assigned_to}</p>
+                    <p className="text-xs text-slate-400">Equipment Owner: {record.equipment.assigned_to}</p>
                   )}
                 </div>
                 <span className="text-xs text-slate-500">{formatDate(record.borrowed_at)}</span>

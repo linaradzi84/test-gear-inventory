@@ -118,7 +118,7 @@ export default function EquipmentForm({ initialValues, initialBorrowerName, onSu
           )}
         </div>
         <div>
-          <label className={labelClass}>Assigned to</label>
+          <label className={labelClass}>Equipment Owner</label>
           <input
             className={inputClass}
             value={values.assigned_to}
