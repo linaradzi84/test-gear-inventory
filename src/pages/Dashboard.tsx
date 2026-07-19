@@ -1,61 +1,170 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Boxes, CheckCircle2, ArrowLeftRight, Wrench, AlertTriangle } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { formatDate } from '../lib/calibration'
+import CalibrationBadge from '../components/CalibrationBadge'
 
 interface Summary {
   total: number
   available: number
   borrowed: number
   maintenance: number
-  overdue: number
+  overdueReturns: number
+}
+
+interface CalibrationAlertItem {
+  id: string
+  asset_tag: string
+  name: string
+  calibration_due: string
+}
+
+interface BorrowedItem {
+  id: string
+  borrower_name: string
+  borrowed_at: string
+  equipment: { name: string; asset_tag: string } | null
 }
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null)
+  const [alerts, setAlerts] = useState<CalibrationAlertItem[]>([])
+  const [borrowedItems, setBorrowedItems] = useState<BorrowedItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadSummary()
+    loadDashboard()
   }, [])
 
-  async function loadSummary() {
+  async function loadDashboard() {
     setLoading(true)
-    const { data: equipment } = await supabase.from('equipment').select('status')
+
+    const { data: equipment } = await supabase
+      .from('equipment')
+      .select('id, asset_tag, name, status, calibration_due')
+
     const today = new Date().toISOString().slice(0, 10)
-    const { data: overdueRecords } = await supabase
+    const in30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+    const { data: overdueReturns } = await supabase
       .from('borrow_records')
       .select('id')
       .is('returned_at', null)
       .lt('expected_return_at', today)
+
+    const { data: borrows } = await supabase
+      .from('borrow_records')
+      .select('id, borrower_name, borrowed_at, equipment(name, asset_tag)')
+      .is('returned_at', null)
+      .order('borrowed_at', { ascending: false })
+      .limit(5)
 
     const total = equipment?.length ?? 0
     const available = equipment?.filter((e) => e.status === 'available').length ?? 0
     const borrowed = equipment?.filter((e) => e.status === 'borrowed').length ?? 0
     const maintenance = equipment?.filter((e) => e.status === 'maintenance').length ?? 0
 
-    setSummary({ total, available, borrowed, maintenance, overdue: overdueRecords?.length ?? 0 })
+    const calibrationAlerts: CalibrationAlertItem[] = (equipment ?? [])
+      .filter((e) => !!e.calibration_due && e.calibration_due <= in30Days)
+      .sort((a, b) => (a.calibration_due! < b.calibration_due! ? -1 : 1))
+      .slice(0, 5)
+      .map((e) => ({ id: e.id, asset_tag: e.asset_tag, name: e.name, calibration_due: e.calibration_due! }))
+
+    setSummary({
+      total,
+      available,
+      borrowed,
+      maintenance,
+      overdueReturns: overdueReturns?.length ?? 0,
+    })
+    setAlerts(calibrationAlerts)
+    setBorrowedItems((borrows as unknown as BorrowedItem[]) ?? [])
     setLoading(false)
   }
 
-  if (loading || !summary) return <div className="p-8 text-gray-500">Loading...</div>
+  if (loading || !summary) return <div className="p-8 text-slate-500">Loading...</div>
 
   const cards = [
-    { label: 'Total Equipment', value: summary.total, color: 'bg-slate-800' },
-    { label: 'Available', value: summary.available, color: 'bg-green-600' },
-    { label: 'Borrowed', value: summary.borrowed, color: 'bg-amber-600' },
-    { label: 'Maintenance', value: summary.maintenance, color: 'bg-red-600' },
-    { label: 'Overdue Returns', value: summary.overdue, color: 'bg-purple-600' },
+    { label: 'Total Equipment', value: summary.total, icon: Boxes, accent: 'text-slate-700 bg-slate-100' },
+    { label: 'Available', value: summary.available, icon: CheckCircle2, accent: 'text-green-700 bg-green-100' },
+    { label: 'Borrowed', value: summary.borrowed, icon: ArrowLeftRight, accent: 'text-amber-700 bg-amber-100' },
+    { label: 'Maintenance', value: summary.maintenance, icon: Wrench, accent: 'text-red-700 bg-red-100' },
+    {
+      label: 'Overdue Returns',
+      value: summary.overdueReturns,
+      icon: AlertTriangle,
+      accent: 'text-purple-700 bg-purple-100',
+    },
   ]
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold mb-6">Dashboard</h1>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div className="p-4 md:p-8 space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
+        <p className="text-sm text-slate-500">Overview of your test gear inventory</p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {cards.map((c) => (
-          <div key={c.label} className={`${c.color} text-white rounded-lg p-4`}>
-            <p className="text-sm opacity-80">{c.label}</p>
-            <p className="text-3xl font-bold mt-1">{c.value}</p>
+          <div key={c.label} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${c.accent}`}>
+              <c.icon className="w-5 h-5" />
+            </div>
+            <p className="text-xs text-slate-500">{c.label}</p>
+            <p className="text-2xl font-bold text-slate-900 mt-0.5">{c.value}</p>
           </div>
         ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            <h2 className="font-semibold text-slate-900 text-sm">Calibration Alerts</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {alerts.length === 0 && (
+              <p className="px-5 py-6 text-sm text-slate-400">No upcoming or overdue calibrations.</p>
+            )}
+            {alerts.map((item) => (
+              <Link
+                key={item.id}
+                to={`/equipment/${item.id}/edit`}
+                className="flex items-center justify-between px-5 py-3 hover:bg-slate-50 text-sm"
+              >
+                <div>
+                  <p className="font-medium text-slate-800">{item.name}</p>
+                  <p className="text-xs text-slate-400">{item.asset_tag}</p>
+                </div>
+                <CalibrationBadge date={item.calibration_due} />
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
+            <ArrowLeftRight className="w-4 h-4 text-amber-600" />
+            <h2 className="font-semibold text-slate-900 text-sm">Currently Borrowed</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {borrowedItems.length === 0 && (
+              <p className="px-5 py-6 text-sm text-slate-400">No equipment currently checked out.</p>
+            )}
+            {borrowedItems.map((record) => (
+              <div key={record.id} className="flex items-center justify-between px-5 py-3 text-sm">
+                <div>
+                  <p className="font-medium text-slate-800">{record.equipment?.name ?? 'Unknown item'}</p>
+                  <p className="text-xs text-slate-400">
+                    {record.equipment?.asset_tag} &middot; {record.borrower_name}
+                  </p>
+                </div>
+                <span className="text-xs text-slate-500">{formatDate(record.borrowed_at)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

@@ -27,13 +27,20 @@ export default function EditEquipment() {
     navigate('/equipment')
   }
 
-  if (loading) return <div className="p-8 text-gray-500">Loading...</div>
+  if (loading) return <div className="p-8 text-slate-500">Loading...</div>
   if (!equipment) return <div className="p-8 text-red-600">Equipment not found.</div>
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold mb-6">Edit Equipment</h1>
-      <EquipmentForm initialValues={equipment} onSubmit={handleSubmit} submitLabel="Save changes" />
+    <div className="p-4 md:p-8 space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">Edit Equipment</h1>
+        <p className="text-sm text-slate-500">
+          {equipment.asset_tag} &middot; {equipment.name}
+        </p>
+      </div>
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">
+        <EquipmentForm initialValues={equipment} onSubmit={handleSubmit} submitLabel="Save changes" />
+      </div>
     </div>
   )
 }

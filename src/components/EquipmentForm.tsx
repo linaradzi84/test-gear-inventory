@@ -18,6 +18,9 @@ interface Props {
   submitLabel: string
 }
 
+const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400'
+const labelClass = 'block text-sm font-medium text-slate-600 mb-1'
+
 // Shared by AddEquipment and EditEquipment. Status is editable here mainly
 // for marking an item under maintenance -- the "borrowed" transition should
 // normally go through the Borrow/Return flow so a borrow_records row stays
@@ -58,78 +61,68 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Asset tag</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.asset_tag}
-          onChange={(e) => update('asset_tag', e.target.value)}
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Name</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.name}
-          onChange={(e) => update('name', e.target.value)}
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Category</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.category}
-          onChange={(e) => update('category', e.target.value)}
-          placeholder="e.g. OTDR, Spectrum Analyzer"
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Model</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.model}
-          onChange={(e) => update('model', e.target.value)}
-          placeholder="e.g. EXFO FTB-1"
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Serial number</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.serial_number}
-          onChange={(e) => update('serial_number', e.target.value)}
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Calibration due</label>
-        <input
-          type="date"
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.calibration_due}
-          onChange={(e) => update('calibration_due', e.target.value)}
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Assigned to</label>
-        <input
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.assigned_to}
-          onChange={(e) => update('assigned_to', e.target.value)}
-          placeholder="e.g. Field Team A"
-        />
-      </div>
-      <div>
-        <label className="block text-sm text-gray-600 mb-1">Status</label>
-        <select
-          className="w-full border rounded px-3 py-2 text-sm"
-          value={values.status}
-          onChange={(e) => update('status', e.target.value as EquipmentStatus)}
-        >
-          <option value="available">Available</option>
-          <option value="borrowed">Borrowed</option>
-          <option value="maintenance">Maintenance</option>
-        </select>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className={labelClass}>Asset tag</label>
+          <input className={inputClass} value={values.asset_tag} onChange={(e) => update('asset_tag', e.target.value)} />
+        </div>
+        <div>
+          <label className={labelClass}>Name</label>
+          <input className={inputClass} value={values.name} onChange={(e) => update('name', e.target.value)} />
+        </div>
+        <div>
+          <label className={labelClass}>Category</label>
+          <input
+            className={inputClass}
+            value={values.category}
+            onChange={(e) => update('category', e.target.value)}
+            placeholder="e.g. OTDR, Spectrum Analyzer"
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Model</label>
+          <input
+            className={inputClass}
+            value={values.model}
+            onChange={(e) => update('model', e.target.value)}
+            placeholder="e.g. EXFO FTB-1"
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Serial number</label>
+          <input
+            className={inputClass}
+            value={values.serial_number}
+            onChange={(e) => update('serial_number', e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Calibration due</label>
+          <input
+            type="date"
+            className={inputClass}
+            value={values.calibration_due}
+            onChange={(e) => update('calibration_due', e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Assigned to</label>
+          <input
+            className={inputClass}
+            value={values.assigned_to}
+            onChange={(e) => update('assigned_to', e.target.value)}
+            placeholder="e.g. Field Team A"
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Status</label>
+          <select className={inputClass} value={values.status} onChange={(e) => update('status', e.target.value as EquipmentStatus)}>
+            <option value="available">Available</option>
+            <option value="borrowed">Borrowed</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -137,7 +130,7 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
       <button
         type="submit"
         disabled={submitting}
-        className="px-4 py-2 text-sm rounded bg-slate-800 text-white disabled:opacity-50"
+        className="px-5 py-2.5 text-sm font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
       >
         {submitting ? 'Saving...' : submitLabel}
       </button>
