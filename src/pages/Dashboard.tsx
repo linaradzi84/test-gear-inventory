@@ -32,6 +32,7 @@ export default function Dashboard() {
   const [alerts, setAlerts] = useState<CalibrationAlertItem[]>([])
   const [borrowedItems, setBorrowedItems] = useState<BorrowedItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     loadDashboard()
@@ -39,10 +40,17 @@ export default function Dashboard() {
 
   async function loadDashboard() {
     setLoading(true)
+    setError(null)
 
-    const { data: equipment } = await supabase
+    const { data: equipment, error: equipmentError } = await supabase
       .from('equipment')
       .select('id, asset_tag, name, status, calibration_due')
+
+    if (equipmentError) {
+      setError(equipmentError.message)
+      setLoading(false)
+      return
+    }
 
     const today = new Date().toISOString().slice(0, 10)
     const in30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
@@ -83,7 +91,9 @@ export default function Dashboard() {
     setLoading(false)
   }
 
-  if (loading || !summary) return <div className="p-8 text-slate-500">Loading...</div>
+  if (loading) return <div className="p-8 text-slate-500">Loading...</div>
+  if (error) return <div className="p-8 text-red-600">Failed to load dashboard: {error}</div>
+  if (!summary) return null
 
   const cards = [
     { label: 'Total Equipment', value: summary.total, icon: Boxes, accent: 'text-slate-700 bg-slate-100' },

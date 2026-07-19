@@ -6,8 +6,21 @@ export default function AddEquipment() {
   const navigate = useNavigate()
 
   async function handleSubmit(values: EquipmentFormValues) {
-    const { error } = await supabase.from('equipment').insert(values)
+    const { borrower_name, ...equipmentFields } = values
+
+    const { data, error } = await supabase.from('equipment').insert(equipmentFields).select('id').single()
     if (error) throw new Error(error.message)
+
+    if (equipmentFields.status === 'borrowed' && borrower_name.trim()) {
+      const { data: userData } = await supabase.auth.getUser()
+      const { error: borrowError } = await supabase.from('borrow_records').insert({
+        equipment_id: data.id,
+        borrower_name: borrower_name.trim(),
+        created_by: userData.user?.id ?? null,
+      })
+      if (borrowError) throw new Error(borrowError.message)
+    }
+
     navigate('/equipment')
   }
 

@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { Equipment, EquipmentStatus } from '../types'
+import { getCalibrationStatus } from '../lib/calibration'
 
 export interface EquipmentFormValues {
   asset_tag: string
@@ -10,22 +11,25 @@ export interface EquipmentFormValues {
   status: EquipmentStatus
   calibration_due: string
   assigned_to: string
+  borrower_name: string
 }
 
 interface Props {
   initialValues?: Partial<Equipment>
+  initialBorrowerName?: string
   onSubmit: (values: EquipmentFormValues) => Promise<void>
   submitLabel: string
 }
 
-const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400'
+const inputClass =
+  'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400'
 const labelClass = 'block text-sm font-medium text-slate-600 mb-1'
 
-// Shared by AddEquipment and EditEquipment. Status is editable here mainly
-// for marking an item under maintenance -- the "borrowed" transition should
-// normally go through the Borrow/Return flow so a borrow_records row stays
-// in sync with equipment.status.
-export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: Props) {
+// Shared by AddEquipment and EditEquipment. When status is set to "borrowed"
+// here (instead of via the list page's Borrow button), a borrower name is
+// required so the save handler can create/update the matching borrow_records
+// row -- keeps this path in sync instead of silently drifting from it.
+export default function EquipmentForm({ initialValues, initialBorrowerName, onSubmit, submitLabel }: Props) {
   const [values, setValues] = useState<EquipmentFormValues>({
     asset_tag: initialValues?.asset_tag ?? '',
     name: initialValues?.name ?? '',
@@ -35,6 +39,7 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
     status: initialValues?.status ?? 'available',
     calibration_due: initialValues?.calibration_due ?? '',
     assigned_to: initialValues?.assigned_to ?? '',
+    borrower_name: initialBorrowerName ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -43,10 +48,16 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
     setValues((prev) => ({ ...prev, [key]: value }))
   }
 
+  const calibrationStatus = getCalibrationStatus(values.calibration_due || null)
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!values.asset_tag.trim() || !values.name.trim() || !values.category.trim()) {
       setError('Asset tag, name, and category are required')
+      return
+    }
+    if (values.status === 'borrowed' && !values.borrower_name.trim()) {
+      setError('Borrower name is required when status is Borrowed')
       return
     }
     setSubmitting(true)
@@ -105,6 +116,12 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
             value={values.calibration_due}
             onChange={(e) => update('calibration_due', e.target.value)}
           />
+          {calibrationStatus === 'overdue' && (
+            <p className="text-xs font-medium text-red-600 mt-1">Overdue</p>
+          )}
+          {calibrationStatus === 'due-soon' && (
+            <p className="text-xs font-medium text-amber-600 mt-1">Due within 30 days</p>
+          )}
         </div>
         <div>
           <label className={labelClass}>Assigned to</label>
@@ -123,6 +140,17 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
             <option value="maintenance">Maintenance</option>
           </select>
         </div>
+        {values.status === 'borrowed' && (
+          <div className="md:col-span-2">
+            <label className={labelClass}>Borrower name</label>
+            <input
+              className={inputClass}
+              value={values.borrower_name}
+              onChange={(e) => update('borrower_name', e.target.value)}
+              placeholder="Who has this equipment?"
+            />
+          </div>
+        )}
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
