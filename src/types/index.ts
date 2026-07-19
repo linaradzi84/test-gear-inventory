@@ -3,7 +3,6 @@ export type EquipmentStatus = 'available' | 'borrowed' | 'maintenance'
 export interface Equipment {
   id: string
   asset_tag: string
-  name: string
   category: string
   model: string | null
   serial_number: string | null

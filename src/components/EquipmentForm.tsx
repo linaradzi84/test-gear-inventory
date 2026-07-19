@@ -4,7 +4,6 @@ import { getCalibrationStatus } from '../lib/calibration'
 
 export interface EquipmentFormValues {
   asset_tag: string
-  name: string
   category: string
   model: string
   serial_number: string
@@ -32,7 +31,6 @@ const labelClass = 'block text-sm font-medium text-slate-600 mb-1'
 export default function EquipmentForm({ initialValues, initialBorrowerName, onSubmit, submitLabel }: Props) {
   const [values, setValues] = useState<EquipmentFormValues>({
     asset_tag: initialValues?.asset_tag ?? '',
-    name: initialValues?.name ?? '',
     category: initialValues?.category ?? '',
     model: initialValues?.model ?? '',
     serial_number: initialValues?.serial_number ?? '',
@@ -52,8 +50,8 @@ export default function EquipmentForm({ initialValues, initialBorrowerName, onSu
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!values.asset_tag.trim() || !values.name.trim() || !values.category.trim()) {
-      setError('Asset tag, name, and category are required')
+    if (!values.asset_tag.trim() || !values.category.trim()) {
+      setError('Asset tag and category are required')
       return
     }
     if (values.status === 'borrowed' && !values.borrower_name.trim()) {
@@ -77,10 +75,6 @@ export default function EquipmentForm({ initialValues, initialBorrowerName, onSu
         <div>
           <label className={labelClass}>Asset tag</label>
           <input className={inputClass} value={values.asset_tag} onChange={(e) => update('asset_tag', e.target.value)} />
-        </div>
-        <div>
-          <label className={labelClass}>Name</label>
-          <input className={inputClass} value={values.name} onChange={(e) => update('name', e.target.value)} />
         </div>
         <div>
           <label className={labelClass}>Category</label>

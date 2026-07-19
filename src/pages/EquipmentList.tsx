@@ -48,7 +48,7 @@ export default function EquipmentList() {
   }
 
   async function handleDelete(item: Equipment) {
-    if (!confirm(`Delete ${item.name} (${item.asset_tag})? This also removes its borrow history.`)) return
+    if (!confirm(`Delete ${item.model ?? item.category} (${item.asset_tag})? This also removes its borrow history.`)) return
     const { error } = await supabase.from('equipment').delete().eq('id', item.id)
     if (error) {
       alert(error.message)
@@ -60,7 +60,7 @@ export default function EquipmentList() {
   const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))).sort(), [items])
 
   const filtered = items.filter((item) => {
-    const matchesSearch = [item.name, item.asset_tag, item.category, item.model ?? '', item.serial_number ?? '']
+    const matchesSearch = [item.asset_tag, item.category, item.model ?? '', item.serial_number ?? '']
       .join(' ')
       .toLowerCase()
       .includes(search.toLowerCase())
@@ -91,7 +91,7 @@ export default function EquipmentList() {
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            placeholder="Search by name, tag, category, model..."
+            placeholder="Search by tag, category, model, serial..."
             className="w-full border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm bg-white"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -211,7 +211,7 @@ export default function EquipmentList() {
                 <div key={item.id} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="font-semibold text-slate-900">{item.name}</p>
+                      <p className="font-semibold text-slate-900">{item.model ?? item.asset_tag}</p>
                       <p className="text-xs text-slate-400">
                         {item.asset_tag} &middot; {item.category}
                       </p>

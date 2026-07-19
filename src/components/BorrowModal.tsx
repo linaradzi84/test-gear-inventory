@@ -102,7 +102,7 @@ export default function BorrowModal({ equipment, onClose, onSuccess }: Props) {
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-full max-w-sm shadow-lg">
         <h2 className="text-lg font-semibold mb-4">
-          {isBorrowing ? `Borrow ${equipment.name}` : `Return ${equipment.name}`}
+          {isBorrowing ? `Borrow ${equipment.model ?? equipment.asset_tag}` : `Return ${equipment.model ?? equipment.asset_tag}`}
         </h2>
 
         {isBorrowing ? (

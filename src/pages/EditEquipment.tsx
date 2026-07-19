@@ -83,7 +83,7 @@ export default function EditEquipment() {
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Edit Equipment</h1>
         <p className="text-sm text-slate-500">
-          {equipment.asset_tag} &middot; {equipment.name}
+          {equipment.asset_tag} &middot; {equipment.model ?? equipment.category}
         </p>
       </div>
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 max-w-2xl">

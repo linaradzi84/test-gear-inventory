@@ -16,7 +16,8 @@ interface Summary {
 interface CalibrationAlertItem {
   id: string
   asset_tag: string
-  name: string
+  model: string | null
+  assigned_to: string | null
   calibration_due: string
 }
 
@@ -24,7 +25,7 @@ interface BorrowedItem {
   id: string
   borrower_name: string
   borrowed_at: string
-  equipment: { name: string; asset_tag: string } | null
+  equipment: { model: string | null; asset_tag: string; assigned_to: string | null } | null
 }
 
 export default function Dashboard() {
@@ -44,7 +45,7 @@ export default function Dashboard() {
 
     const { data: equipment, error: equipmentError } = await supabase
       .from('equipment')
-      .select('id, asset_tag, name, status, calibration_due')
+      .select('id, asset_tag, model, assigned_to, status, calibration_due')
 
     if (equipmentError) {
       setError(equipmentError.message)
@@ -63,7 +64,7 @@ export default function Dashboard() {
 
     const { data: borrows } = await supabase
       .from('borrow_records')
-      .select('id, borrower_name, borrowed_at, equipment(name, asset_tag)')
+      .select('id, borrower_name, borrowed_at, equipment(model, asset_tag, assigned_to)')
       .is('returned_at', null)
       .order('borrowed_at', { ascending: false })
       .limit(5)
@@ -77,7 +78,13 @@ export default function Dashboard() {
       .filter((e) => !!e.calibration_due && e.calibration_due <= in30Days)
       .sort((a, b) => (a.calibration_due! < b.calibration_due! ? -1 : 1))
       .slice(0, 5)
-      .map((e) => ({ id: e.id, asset_tag: e.asset_tag, name: e.name, calibration_due: e.calibration_due! }))
+      .map((e) => ({
+        id: e.id,
+        asset_tag: e.asset_tag,
+        model: e.model,
+        assigned_to: e.assigned_to,
+        calibration_due: e.calibration_due!,
+      }))
 
     setSummary({
       total,
@@ -144,8 +151,9 @@ export default function Dashboard() {
                 className="flex items-center justify-between px-5 py-3 hover:bg-slate-50 text-sm"
               >
                 <div>
-                  <p className="font-medium text-slate-800">{item.name}</p>
+                  <p className="font-medium text-slate-800">{item.model ?? item.asset_tag}</p>
                   <p className="text-xs text-slate-400">{item.asset_tag}</p>
+                  {item.assigned_to && <p className="text-xs text-slate-400">Assigned to: {item.assigned_to}</p>}
                 </div>
                 <CalibrationBadge date={item.calibration_due} />
               </Link>
@@ -165,10 +173,15 @@ export default function Dashboard() {
             {borrowedItems.map((record) => (
               <div key={record.id} className="flex items-center justify-between px-5 py-3 text-sm">
                 <div>
-                  <p className="font-medium text-slate-800">{record.equipment?.name ?? 'Unknown item'}</p>
+                  <p className="font-medium text-slate-800">
+                    {record.equipment?.model ?? record.equipment?.asset_tag ?? 'Unknown item'}
+                  </p>
                   <p className="text-xs text-slate-400">
                     {record.equipment?.asset_tag} &middot; {record.borrower_name}
                   </p>
+                  {record.equipment?.assigned_to && (
+                    <p className="text-xs text-slate-400">Assigned to: {record.equipment.assigned_to}</p>
+                  )}
                 </div>
                 <span className="text-xs text-slate-500">{formatDate(record.borrowed_at)}</span>
               </div>

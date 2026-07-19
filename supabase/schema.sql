@@ -4,7 +4,6 @@
 create table equipment (
   id uuid primary key default gen_random_uuid(),
   asset_tag text unique not null,
-  name text not null,
   category text not null,
   model text,
   serial_number text,
