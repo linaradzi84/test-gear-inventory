@@ -6,9 +6,11 @@ create table equipment (
   asset_tag text unique not null,
   name text not null,
   category text not null,
+  model text,
   serial_number text,
   status text not null default 'available' check (status in ('available', 'borrowed', 'maintenance')),
-  location text,
+  calibration_due date,
+  assigned_to text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

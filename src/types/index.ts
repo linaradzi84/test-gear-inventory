@@ -5,9 +5,11 @@ export interface Equipment {
   asset_tag: string
   name: string
   category: string
+  model: string | null
   serial_number: string | null
   status: EquipmentStatus
-  location: string | null
+  calibration_due: string | null
+  assigned_to: string | null
   created_at: string
   updated_at: string
 }

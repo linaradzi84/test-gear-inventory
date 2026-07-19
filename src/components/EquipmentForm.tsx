@@ -5,9 +5,11 @@ export interface EquipmentFormValues {
   asset_tag: string
   name: string
   category: string
+  model: string
   serial_number: string
-  location: string
   status: EquipmentStatus
+  calibration_due: string
+  assigned_to: string
 }
 
 interface Props {
@@ -25,9 +27,11 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
     asset_tag: initialValues?.asset_tag ?? '',
     name: initialValues?.name ?? '',
     category: initialValues?.category ?? '',
+    model: initialValues?.model ?? '',
     serial_number: initialValues?.serial_number ?? '',
-    location: initialValues?.location ?? '',
     status: initialValues?.status ?? 'available',
+    calibration_due: initialValues?.calibration_due ?? '',
+    assigned_to: initialValues?.assigned_to ?? '',
   })
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -81,6 +85,15 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
         />
       </div>
       <div>
+        <label className="block text-sm text-gray-600 mb-1">Model</label>
+        <input
+          className="w-full border rounded px-3 py-2 text-sm"
+          value={values.model}
+          onChange={(e) => update('model', e.target.value)}
+          placeholder="e.g. EXFO FTB-1"
+        />
+      </div>
+      <div>
         <label className="block text-sm text-gray-600 mb-1">Serial number</label>
         <input
           className="w-full border rounded px-3 py-2 text-sm"
@@ -89,11 +102,21 @@ export default function EquipmentForm({ initialValues, onSubmit, submitLabel }: 
         />
       </div>
       <div>
-        <label className="block text-sm text-gray-600 mb-1">Location</label>
+        <label className="block text-sm text-gray-600 mb-1">Calibration due</label>
+        <input
+          type="date"
+          className="w-full border rounded px-3 py-2 text-sm"
+          value={values.calibration_due}
+          onChange={(e) => update('calibration_due', e.target.value)}
+        />
+      </div>
+      <div>
+        <label className="block text-sm text-gray-600 mb-1">Assigned to</label>
         <input
           className="w-full border rounded px-3 py-2 text-sm"
-          value={values.location}
-          onChange={(e) => update('location', e.target.value)}
+          value={values.assigned_to}
+          onChange={(e) => update('assigned_to', e.target.value)}
+          placeholder="e.g. Field Team A"
         />
       </div>
       <div>
